@@ -3,7 +3,10 @@
 A small cloud service written in C++17 and gRPC: a replicated key-value store, and
 on top of it a web drive and webmail behind a load balancer.
 
-![Architecture](docs/architecture.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+  <img alt="Architecture: the load balancer redirects browsers to a frontend; frontends ask the coordinator for a row's replicas and send reads and writes to its primary, which copies each write to two backups" src="docs/architecture.svg">
+</picture>
 
 ## Highlights
 
