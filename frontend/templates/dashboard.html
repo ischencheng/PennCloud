@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennCloud Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+        
+        .navbar {
+            background-color: #4285f4;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 15px;
+        }
+        
+        .logout-btn {
+            border: none;
+            background-color: white;
+            color: #4285f4;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .container {
+            display: flex;
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 200px;
+            background-color: white;
+            border-right: 1px solid #ddd;
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 10px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: #eee;
+            color: #4285f4;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+        
+        .content-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        
+        .content-header h1 {
+            font-size: 24px;
+            color: #333;
+            margin: 0;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .storage-info {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .storage-bar {
+            flex: 1;
+            height: 20px;
+            background-color: #eee;
+            border-radius: 10px;
+            margin-right: 10px;
+            overflow: hidden;
+        }
+        
+        .storage-used {
+            height: 100%;
+            background-color: #4285f4;
+            width: 0%; /* Will be set by JavaScript */
+        }
+        
+        .storage-text {
+            font-size: 14px;
+        }
+        
+        .quick-access {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .quick-access-item {
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        
+        .quick-access-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .quick-access-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-brand">PennCloud</div>
+        <div class="navbar-user">
+            <div class="user-info">Welcome, $username</div>
+            <form action="/logout" method="post">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard" class="active">Dashboard</a></li>
+                <li><a href="/drive">Drive</a></li>
+                <li><a href="/mail">Mail</a></li>
+                <li><a href="/settings">Settings</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="content-header">
+                <h1>Dashboard</h1>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">Storage</h2>
+                <div class="storage-info">
+                    <div class="storage-bar">
+                        <div class="storage-used" id="storage-bar" style="width: $storage_percentage%;"></div>
+                    </div>
+                    <div class="storage-text" id="storage-text">$storage_used_formatted / $storage_total_formatted</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">Quick Access</h2>
+                <div class="quick-access">
+                    <a href="/drive" class="quick-access-item">
+                        <div class="quick-access-icon">DRIVE</div>
+                        <div>Drive</div>
+                    </a>
+                    <a href="/mail" class="quick-access-item">
+                        <div class="quick-access-icon">MAIL</div>
+                        <div>Mail</div>
+                    </a>
+                    <a href="/settings" class="quick-access-item">
+                        <div class="quick-access-icon">SETTINGS</div>
+                        <div>Settings</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

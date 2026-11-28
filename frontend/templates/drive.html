@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennCloud Drive</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .navbar {
+            background-color: #4285f4;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 15px;
+        }
+        
+        .logout-btn {
+            border: none;
+            background-color: white;
+            color: #4285f4;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        
+        .container {
+            display: flex;
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 200px;
+            background-color: white;
+            border-right: 1px solid #ddd;
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 10px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: #eee;
+            color: #4285f4;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+        
+        .content-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .content-header h1 {
+            font-size: 24px;
+            color: #333;
+            margin: 0;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .upload-btn, .folder-btn {
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .folder-btn {
+            background-color: #34a853;
+        }
+        
+        .path-navigator {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .file-list {
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .file-list-header {
+            display: grid;
+            grid-template-columns: 1fr 150px 100px 100px;
+            padding: 10px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: bold;
+        }
+        
+        .file-item {
+            display: grid;
+            grid-template-columns: 1fr 150px 100px 100px;
+            padding: 12px 20px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        
+        .folder-item {
+            background-color: #f8f9fa;
+        }
+        
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        
+        .file-item:hover {
+            background-color: #f0f3f8;
+        }
+        
+        .file-name {
+            display: flex;
+            align-items: center;
+        }
+        
+        .file-icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .file-action-btn {
+            border: none;
+            background: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+        }
+        
+        .file-action-btn:hover {
+            color: #4285f4;
+        }
+        
+        .upload-modal, .folder-modal, .rename-modal, .move-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .upload-modal.show, .folder-modal.show, .rename-modal.show, .move-modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 400px;
+            padding: 20px;
+            z-index: 10000;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            margin: 0;
+        }
+        
+        .modal-close {
+            border: none;
+            background: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .upload-form, .folder-form {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input[type="file"], .form-group input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .dropzone {
+            border: 2px dashed #ddd;
+            border-radius: 4px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        
+        .dropzone:hover {
+            border-color: #4285f4;
+        }
+        
+        .upload-submit, .folder-submit {
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .folder-submit {
+            background-color: #34a853;
+        }
+        
+        .error-message {
+            color: #d93025;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+
+        .error-banner {
+            background-color: #fce8e6;
+            color: #d93025;
+            border-radius: 4px;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+        }
+
+        .file-name a {
+            color: inherit;
+            text-decoration: none;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px 0;
+            color: #666;
+        }
+        
+        .move-modal .modal-content {
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        #dest-path {
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            width: 100%; 
+            padding: 8px; 
+            border: 1px solid #ddd; 
+            border-radius: 4px; 
+            background-color: white;
+        }
+        
+        #dest-path option {
+            padding: 5px;
+            font-family: monospace;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-brand">PennCloud</div>
+        <div class="navbar-user">
+            <div class="user-info">Signed in as $username</div>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/drive" class="active">Drive</a></li>
+                <li><a href="/mail">Mail</a></li>
+                <li><a href="/settings">Settings</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="content-header">
+                <h1>Drive</h1>
+                <div class="header-actions">
+                    <button class="folder-btn" id="folder-btn">New Folder</button>
+                    <button class="upload-btn" id="upload-btn">Upload File</button>
+                </div>
+            </div>
+            
+            $error_banner
+
+            <div class="path-navigator">
+                Current Location: <strong>$current_path</strong>
+            </div>
+            
+            <div class="file-list">
+                <div class="file-list-header">
+                    <div>Name</div>
+                    <div>Type</div>
+                    <div>Size</div>
+                    <div>Actions</div>
+                </div>
+                
+                $file_list_items
+                
+                <div class="empty-state" style="$empty_state_style">
+                    <p>No files or folders yet. Use the buttons above to upload a file or create a folder.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="upload-modal" id="upload-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Upload File</h3>
+                <button class="modal-close" id="modal-close-upload">&times;</button>
+            </div>
+            
+            <form class="upload-form" action="/upload" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="path" value="$current_path">
+                <div class="form-group">
+                    <label for="file-input">Choose a file or drag it here</label>
+                <div class="dropzone" id="dropzone">
+                        Drag your file here or click to browse
+                    </div>
+                    <input type="file" id="file-input" name="file" style="display: none;">
+                </div>
+                
+                <div class="error-message" id="error-message"></div>
+                
+                <button type="submit" class="upload-submit">Upload</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="folder-modal" id="folder-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Folder</h3>
+                <button class="modal-close" id="modal-close-folder">&times;</button>
+            </div>
+            
+            <form class="folder-form" action="/create-folder" method="post">
+                <input type="hidden" name="current_path" value="$current_path">
+                <div class="form-group">
+                    <label for="folder-name">Folder Name</label>
+                    <input type="text" id="folder-name" name="folder_name" required>
+                </div>
+                
+                <div class="error-message" id="folder-error-message"></div>
+                
+                <button type="submit" class="folder-submit">Create Folder</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="rename-modal" id="rename-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Rename Item</h3>
+                <button class="modal-close" id="modal-close-rename">&times;</button>
+            </div>
+            
+            <form class="rename-form" id="rename-form" method="post">
+                <input type="hidden" name="current_path" id="rename-path" value="$current_path">
+                <input type="hidden" name="old_name" id="rename-old-name" value="">
+                <input type="hidden" name="item_type" id="rename-type" value="">
+                
+                <div class="form-group">
+                    <label for="new-name">New Name</label>
+                    <input type="text" id="new-name" name="new_name" required>
+                </div>
+                
+                <div class="error-message" id="rename-error-message"></div>
+                
+                <button type="submit" class="upload-submit">Rename</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="move-modal" id="move-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Move Item</h3>
+                <button class="modal-close" id="modal-close-move">&times;</button>
+            </div>
+            
+            <form class="move-form" id="move-form" method="post">
+                <input type="hidden" name="source_path" id="move-source-path" value="$current_path">
+                <input type="hidden" name="item_name" id="move-item-name" value="">
+                <input type="hidden" name="item_type" id="move-type" value="">
+                
+                <div class="form-group">
+                    <label for="dest-path">Destination Folder</label>
+                    <select id="dest-path" name="dest_path" required>
+                        <option value="/">Root</option>
+                        <!-- Folder options will be added via AJAX -->
+                    </select>
+                </div>
+                
+                <div class="error-message" id="move-error-message"></div>
+                
+                <button type="submit" class="upload-submit">Move</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Upload modal functionality
+        const uploadBtn = document.getElementById('upload-btn');
+        const uploadModal = document.getElementById('upload-modal');
+        const modalCloseUpload = document.getElementById('modal-close-upload');
+        
+        uploadBtn.addEventListener('click', () => {
+            uploadModal.classList.add('show');
+        });
+        
+        modalCloseUpload.addEventListener('click', () => {
+            uploadModal.classList.remove('show');
+        });
+        
+        // Folder modal functionality
+        const folderBtn = document.getElementById('folder-btn');
+        const folderModal = document.getElementById('folder-modal');
+        const modalCloseFolder = document.getElementById('modal-close-folder');
+        
+        folderBtn.addEventListener('click', () => {
+            folderModal.classList.add('show');
+        });
+        
+        modalCloseFolder.addEventListener('click', () => {
+            folderModal.classList.remove('show');
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === uploadModal) {
+                uploadModal.classList.remove('show');
+            }
+            if (e.target === folderModal) {
+                folderModal.classList.remove('show');
+            }
+        });
+        
+        // Folder name validation
+        const folderName = document.getElementById('folder-name');
+        const folderErrorMessage = document.getElementById('folder-error-message');
+        
+        folderName.addEventListener('input', () => {
+            const invalidChars = /[\\/:*?"<>|,]/;
+            if (invalidChars.test(folderName.value)) {
+                folderErrorMessage.textContent = "Folder name contains invalid characters: \\ / : * ? \" < > | ,";
+                folderErrorMessage.classList.add('show');
+            } else {
+                folderErrorMessage.classList.remove('show');
+            }
+        });
+        
+        // Drag and drop functionality
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('file-input');
+        const errorMessage = document.getElementById('error-message');
+        
+        dropzone.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                dropzone.textContent = file.name;
+                
+                // Check file size (the server accepts up to 100 MB per upload)
+                if (file.size > 100 * 1024 * 1024) {
+                    errorMessage.textContent = "File is too large. Maximum size is 100 MB.";
+                    errorMessage.classList.add('show');
+                } else {
+                    errorMessage.classList.remove('show');
+                }
+            }
+        });
+        
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.style.borderColor = '#4285f4';
+        });
+        
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.style.borderColor = '#ddd';
+        });
+        
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.style.borderColor = '#ddd';
+            
+            if (e.dataTransfer.files.length > 0) {
+                const file = e.dataTransfer.files[0];
+                fileInput.files = e.dataTransfer.files;
+                dropzone.textContent = file.name;
+                
+                // Check file size (the server accepts up to 100 MB per upload)
+                if (file.size > 100 * 1024 * 1024) {
+                    errorMessage.textContent = "File is too large. Maximum size is 100 MB.";
+                    errorMessage.classList.add('show');
+                } else {
+                    errorMessage.classList.remove('show');
+                }
+            }
+        });
+        
+        // Deletes change state, so they are sent as POST forms rather than links
+        function postForm(action, fields) {
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = action;
+            for (const [name, value] of Object.entries(fields)) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // File actions functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listeners to download buttons
+            const downloadButtons = document.querySelectorAll('.download-btn');
+            downloadButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const filename = this.getAttribute('data-filename');
+                    const path = this.getAttribute('data-path');
+                    if (filename) {
+                        window.location.href = '/download?file=' + encodeURIComponent(filename) + '&path=' + encodeURIComponent(path);
+                    }
+                });
+            });
+            
+            // Add event listeners to delete buttons
+            const deleteButtons = document.querySelectorAll('.delete-btn');
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const filename = this.getAttribute('data-filename');
+                    const path = this.getAttribute('data-path');
+                    if (filename && confirm('Are you sure you want to delete "' + filename + '"?')) {
+                        postForm('/delete', { file: filename, path: path });
+                    }
+                });
+            });
+            
+            // Add event listeners to delete folder buttons
+            const deleteFolderButtons = document.querySelectorAll('.delete-folder-btn');
+            deleteFolderButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const folder = this.getAttribute('data-folder');
+                    const path = this.getAttribute('data-path');
+                    if (folder && confirm('Are you sure you want to delete folder "' + folder + '" and all its contents?')) {
+                        postForm('/delete-folder', { folder: folder, path: path });
+                    }
+                });
+            });
+            
+            // Add event listeners to rename buttons
+            const renameButtons = document.querySelectorAll('.rename-btn');
+            renameButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const itemName = this.getAttribute('data-name');
+                    const itemType = this.getAttribute('data-type');
+                    const path = this.getAttribute('data-path');
+                    
+                    // Set form values
+                    document.getElementById('rename-path').value = path;
+                    document.getElementById('rename-old-name').value = itemName;
+                    document.getElementById('rename-type').value = itemType;
+                    document.getElementById('new-name').value = itemName;
+                    
+                    // Set form action based on item type
+                    const renameForm = document.getElementById('rename-form');
+                    if (itemType === 'file') {
+                        renameForm.action = '/rename-file';
+                    } else {
+                        renameForm.action = '/rename-folder';
+                    }
+                    
+                    // Show modal
+                    document.getElementById('rename-modal').classList.add('show');
+                });
+            });
+            
+            // Add event listeners to move buttons
+            const moveButtons = document.querySelectorAll('.move-btn');
+            moveButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const itemName = this.getAttribute('data-name');
+                    const itemType = this.getAttribute('data-type');
+                    const path = this.getAttribute('data-path');
+                    
+                    // Set form values
+                    document.getElementById('move-source-path').value = path;
+                    document.getElementById('move-item-name').value = itemName;
+                    document.getElementById('move-type').value = itemType;
+                    
+                    // Fetch folder list via AJAX
+                    fetchFolderList(itemType, itemName, path);
+                    
+                    // Set form action based on item type
+                    const moveForm = document.getElementById('move-form');
+                    if (itemType === 'file') {
+                        moveForm.action = '/move-file';
+                        document.getElementById('move-item-name').name = 'file_name';
+                    } else {
+                        moveForm.action = '/move-folder';
+                        document.getElementById('move-item-name').name = 'folder_name';
+                    }
+                    
+                    // Show modal
+                    document.getElementById('move-modal').classList.add('show');
+                });
+            });
+            
+            // Handle rename form validation
+            const newName = document.getElementById('new-name');
+            const renameErrorMessage = document.getElementById('rename-error-message');
+            
+            newName.addEventListener('input', () => {
+                const invalidChars = /[\\/:*?"<>|,]/;
+                if (invalidChars.test(newName.value)) {
+                    renameErrorMessage.textContent = "Name contains invalid characters: \\ / : * ? \" < > | ,";
+                    renameErrorMessage.classList.add('show');
+                } else {
+                    renameErrorMessage.classList.remove('show');
+                }
+            });
+            
+            // Rename modal functionality
+            const modalCloseRename = document.getElementById('modal-close-rename');
+            const renameModal = document.getElementById('rename-modal');
+            
+            modalCloseRename.addEventListener('click', () => {
+                renameModal.classList.remove('show');
+            });
+            
+            // Move modal functionality
+            const modalCloseMove = document.getElementById('modal-close-move');
+            const moveModal = document.getElementById('move-modal');
+            
+            modalCloseMove.addEventListener('click', () => {
+                moveModal.classList.remove('show');
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === renameModal) {
+                    renameModal.classList.remove('show');
+                }
+                if (e.target === moveModal) {
+                    moveModal.classList.remove('show');
+                }
+            });
+            
+            // Function to fetch folder list for move operation
+            function fetchFolderList(itemType, itemName, currentPath) {
+                // Clear existing options
+                const select = document.getElementById('dest-path');
+                select.innerHTML = '<option value="/">Root</option>';
+                
+                // Keep track of processed folders to avoid duplicates
+                const processedFolders = new Set();
+                
+                // Recursive function to fetch and add folders
+                function fetchAndAddFolders(path) {
+                    fetch('/api/files?path=' + encodeURIComponent(path))
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.folders && Array.isArray(data.folders)) {
+                                data.folders.forEach(folder => {
+                                    if (!folder || typeof folder !== 'string') {
+                                        return;
+                                    }
+                                    
+                                    // Build the full path
+                                    const fullPath = path === '/' ? '/' + folder : path + '/' + folder;
+                                    
+                                    // Don't allow moving a folder into itself or its subfolder
+                                    const itemPath = currentPath === '/' ? '/' + itemName : currentPath + '/' + itemName;
+                                    if (itemType === 'folder' &&
+                                        (fullPath === itemPath || fullPath.startsWith(itemPath + '/'))) {
+                                        return;
+                                    }
+                                    
+                                    // Skip if already processed
+                                    if (processedFolders.has(fullPath)) {
+                                        return;
+                                    }
+                                    processedFolders.add(fullPath);
+                                    
+                                    // Create and add option
+                                    const option = document.createElement('option');
+                                    option.value = fullPath;
+                                    
+                                    // Display the full path for clarity
+                                    const displayPath = fullPath === '/' ? 'Root' : fullPath;
+                                    option.textContent = displayPath;
+                                    
+                                    // Sort by folder path depth
+                                    const pathDepth = displayPath.split('/').length - 1;
+                                    let inserted = false;
+                                    
+                                    // Insert in the right position (sort by path length/depth)
+                                    for (let i = 0; i < select.options.length; i++) {
+                                        const optionDepth = select.options[i].text.split('/').length - 1;
+                                        if (pathDepth < optionDepth) {
+                                            select.insertBefore(option, select.options[i]);
+                                            inserted = true;
+                                            break;
+                                        }
+                                    }
+                                    
+                                    if (!inserted) {
+                                        select.appendChild(option);
+                                    }
+                                    
+                                    // Recursively get subfolders
+                                    fetchAndAddFolders(fullPath);
+                                });
+                            }
+                        })
+                        .catch(err => console.error('Error fetching folders:', err));
+                }
+                
+                // Start with root
+                fetchAndAddFolders('/');
+            }
+        });
+    </script>
+</body>
+</html> 

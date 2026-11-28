@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennCloud Settings</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+        
+        .navbar {
+            background-color: #4285f4;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 15px;
+        }
+        
+        .logout-btn {
+            border: none;
+            background-color: white;
+            color: #4285f4;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .container {
+            display: flex;
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 200px;
+            background-color: white;
+            border-right: 1px solid #ddd;
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 10px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: #eee;
+            color: #4285f4;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+        
+        .content-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        
+        .content-header h1 {
+            font-size: 24px;
+            color: #333;
+            margin: 0;
+        }
+        
+        .settings-container {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .settings-nav {
+            width: 200px;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 15px 0;
+        }
+        
+        .settings-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .settings-nav li {
+            margin-bottom: 5px;
+        }
+        
+        .settings-nav a {
+            display: block;
+            padding: 10px 15px;
+            color: #333;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        
+        .settings-nav a:hover, .settings-nav a.active {
+            background-color: #f5f5f5;
+            color: #4285f4;
+        }
+        
+        .settings-content {
+            flex: 1;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        
+        .settings-section {
+            margin-bottom: 30px;
+        }
+        
+        .settings-section h2 {
+            font-size: 18px;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="password"],
+        .form-group input[type="email"] {
+            width: 100%;
+            max-width: 400px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .static-field {
+            width: 100%;
+            max-width: 400px;
+            padding: 8px;
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .save-btn {
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .save-btn:hover {
+            background-color: #357ae8;
+        }
+        
+        .danger-zone {
+            background-color: #fff8f8;
+            border: 1px solid #ffdddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .danger-zone h3 {
+            color: #d93025;
+            margin-top: 0;
+            font-size: 16px;
+        }
+        
+        .delete-btn {
+            background-color: #d93025;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c41e3a;
+        }
+        
+        .success-message {
+            background-color: #e6f4ea;
+            color: #137333;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .error-message {
+            background-color: #fce8e6;
+            color: #d93025;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-brand">PennCloud</div>
+        <div class="navbar-user">
+            <div class="user-info">Welcome, $username</div>
+            <form action="/logout" method="post">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/drive">Drive</a></li>
+                <li><a href="/mail">Mail</a></li>
+                <li><a href="/settings" class="active">Settings</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="content-header">
+                <h1>Settings</h1>
+            </div>
+            
+            <div class="settings-container">
+                <div class="settings-nav">
+                    <ul>
+                        <li><a href="#account" class="active">Account</a></li>
+                        <li><a href="#security">Security</a></li>
+                    </ul>
+                </div>
+                
+                <div class="settings-content">
+                    <div id="success-message" class="success-message">$success_message</div>
+                    
+                    <div id="error-message" class="error-message">$error_message</div>
+                    
+                    <div class="settings-section" id="account">
+                        <h2>Account Information</h2>
+                        
+                        <form id="account-form" action="/settings/account" method="post">
+                            <div class="form-group">
+                                <label for="username">Username</label>
+                                <div class="static-field">$username</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <div class="static-field">$email</div>
+                            </div>
+                        </form>
+                        
+                        <div class="danger-zone">
+                            <h3>Danger Zone</h3>
+                            <p>Once you delete your account, there is no going back. Please be certain.</p>
+                            <form id="delete-account-form" action="/account/delete" method="post">
+                                <button type="submit" id="delete-account-btn" class="delete-btn">Delete Account</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section" id="security" style="display: none;">
+                        <h2>Security</h2>
+                        
+                        <form id="password-form" action="/settings/password" method="post">
+                            <div class="form-group">
+                                <label for="current-password">Current Password</label>
+                                <input type="password" id="current-password" name="current_password" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="new-password">New Password</label>
+                                <input type="password" id="new-password" name="new_password" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="confirm-password">Confirm New Password</label>
+                                <input type="password" id="confirm-password" name="confirm_password" required>
+                            </div>
+                            
+                            <button type="submit" class="save-btn">Change Password</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Navigation between settings sections
+        const navLinks = document.querySelectorAll('.settings-nav a');
+        const sections = document.querySelectorAll('.settings-section');
+        
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Remove active class from all links
+                navLinks.forEach(l => l.classList.remove('active'));
+                
+                // Add active class to clicked link
+                link.classList.add('active');
+                
+                // Hide all sections
+                sections.forEach(section => section.style.display = 'none');
+                
+                // Show the target section
+                const targetId = link.getAttribute('href').substr(1);
+                document.getElementById(targetId).style.display = 'block';
+            });
+        });
+        
+        // Delete account confirmation
+        document.getElementById('delete-account-form').addEventListener('submit', (e) => {
+            if (!confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                e.preventDefault();
+            }
+        });
+        
+        // Password confirmation validation
+        const newPasswordInput = document.getElementById('new-password');
+        const confirmPasswordInput = document.getElementById('confirm-password');
+        
+        const passwordForm = document.getElementById('password-form');
+        passwordForm.addEventListener('submit', (e) => {
+            if (newPasswordInput.value !== confirmPasswordInput.value) {
+                e.preventDefault();
+                alert('New password and confirmation do not match.');
+            }
+        });
+        
+        // Show the server's result messages when there are any
+        for (const id of ['error-message', 'success-message']) {
+            const box = document.getElementById(id);
+            if (box.textContent.trim() !== '') box.style.display = 'block';
+        }
+    </script>
+</body>
+</html> 

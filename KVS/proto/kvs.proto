@@ -1,0 +1,106 @@
+syntax = "proto3";
+package kvs;
+
+message Empty {}
+
+// —— Coordinator —— 
+service CoordinatorService {
+  // Worker register/deregister/heartbeat
+  rpc Register   (RegisterReq)    returns (RegisterResp);
+  rpc Deregister (DeregisterReq)  returns (DeregisterResp);
+  rpc Ping       (PingReq)        returns (PingResp);
+
+  rpc WatchClusterStatus (Empty)        returns (stream ClusterInfo);
+  rpc GetClusterStatus (Empty) returns (ClusterInfo);
+
+  rpc RegisterLoadBalancer (RegisterLoadBalancerReq) returns (RegisterLoadBalancerResp);
+  rpc DeregisterLoadBalancer (DeregisterLoadBalancerReq) returns (DeregisterLoadBalancerResp);
+}
+
+message RegisterReq   { string worker_id = 1; string ip = 2; string port = 3; string storage = 4; }
+message RegisterResp  { bool ok = 1; }
+
+message DeregisterReq { string worker_id = 1; }
+message DeregisterResp{ bool ok = 1; }
+
+message PingReq       { string worker_id = 1; }
+message PingResp      { bool alive = 1; }
+
+message ClusterInfo {
+  uint64 version = 1;                // version number
+  repeated string members = 2;       // active worker（host:port）
+  uint32 vnode_factor = 3;           // virtual node number
+  uint32 replication_factor = 4;     // number of replicas
+}
+
+message RegisterLoadBalancerReq { string load_balancer_id = 1; string ip = 2; string port = 3; }
+message RegisterLoadBalancerResp { bool ok = 1; }
+
+message DeregisterLoadBalancerReq { string load_balancer_id = 1; }
+message DeregisterLoadBalancerResp { bool ok = 1; }
+
+// —— Worker —— 
+service WorkerService {
+  // sync operation from primary to backups
+  rpc SyncPut  (SyncPutReq)  returns (SyncPutResp);
+  rpc SyncCPut (SyncCPutReq) returns (SyncCPutResp);
+  rpc SyncDel  (SyncDelReq)  returns (SyncDelResp);
+
+  rpc Recover(stream RecoveryRequest) returns (stream FileChunk);
+
+  rpc PromotePrimary (PromotePrimaryReq) returns (PromotePrimaryResp);
+  rpc DemotePrimary (DemotePrimaryReq) returns (DemotePrimaryResp);
+}
+
+message SyncPutReq   { string row = 1; string col = 2; bytes val = 3; }
+message SyncPutResp  { bool ok = 1; }
+
+message SyncCPutReq  { string row = 1; string col = 2; string expected_val = 3; string actual_val = 4; }
+message SyncCPutResp { bool ok = 1; }
+
+message SyncDelReq   { string row = 1; string col = 2; }
+message SyncDelResp  { bool ok = 1; }
+
+message RecoveryRequest {
+  uint64 wal_offset = 1;
+}
+
+message FileChunk {
+  bool  is_snapshot = 1; 
+  bytes data        = 2; 
+  bool  last_chunk  = 3; 
+  // The sender has finished its own post-restart sync, so its copy is current.
+  bool  source_synced = 4;
+}
+
+message PromotePrimaryReq { string key = 1; }
+message PromotePrimaryResp { bool ok = 1; }
+
+message DemotePrimaryReq { string key = 1; }
+message DemotePrimaryResp { bool ok = 1; }
+
+// LoadBalancer
+service LoadBalancerService {
+  rpc GetLoadBalancerInfo(Empty) returns (LoadBalancerInfo);
+  rpc WatchLoadBalancerInfo (Empty) returns (stream LoadBalancerInfo);
+
+  rpc ServerPing (ServerPingReq) returns (ServerPingResp);
+}
+
+message LoadBalancerInfo { repeated ServerInfoProto servers = 1; }
+
+message ServerInfoProto {
+  string host = 1;
+  int32 port = 2;
+  bool alive = 3;
+  int32 active_connections = 4;
+  int64 total_requests = 5;
+  int64 last_heartbeat_ms = 6;
+  double cpu_usage = 7;
+  double memory_usage = 8;
+}
+
+message ServerPingReq { int32 port = 1; }
+message ServerPingResp { bool ok = 1; }
+
+// Frontend

@@ -1,0 +1,43 @@
+# Object files
+*.o
+*.ko
+*.obj
+
+# Executable files and binaries
+*.exe
+*.out
+KVS/worker
+KVS/coordinator
+KVS/waltest
+KVS/snaptest
+frontend/frontend
+KVS/kvs_worker
+KVS/kvs_coordinator
+webmail/smtp
+
+# Log files
+*.log
+
+# Build output and generated protobuf/gRPC sources (see Makefile)
+build/
+KVS/gen/
+*.d
+
+# Runtime data and logs
+KVS/data/
+frontend/data/
+webmail/data/
+logs/
+
+# Checkpoint files
+*.snapshot
+*.snapshot.bak
+*.snapshot~*
+
+# Temporary files
+.fuse_hidden*
+.DS_Store
+
+# IDE files
+.vscode/
+.idea/

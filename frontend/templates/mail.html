@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennCloud Mail</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+        
+        .navbar {
+            background-color: #4285f4;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 15px;
+        }
+        
+        .logout-btn {
+            border: none;
+            background-color: white;
+            color: #4285f4;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .container {
+            display: flex;
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 200px;
+            background-color: white;
+            border-right: 1px solid #ddd;
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 10px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: #eee;
+            color: #4285f4;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .content-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .content-header h1 {
+            font-size: 24px;
+            color: #333;
+            margin: 0;
+        }
+        
+        .compose-btn {
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .mail-container {
+            display: flex;
+            flex: 1;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .mail-folders {
+            width: 180px;
+            border-right: 1px solid #eee;
+            padding: 15px 0;
+        }
+        
+        .folder-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .folder-list li a {
+            display: block;
+            padding: 8px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        
+        .folder-list li a:hover, .folder-list li a.active {
+            background-color: #eee;
+            color: #4285f4;
+        }
+        
+        .folder-list li a .unread-count {
+            float: right;
+            background-color: #4285f4;
+            color: white;
+            border-radius: 10px;
+            font-size: 12px;
+            padding: 2px 6px;
+        }
+        
+        .mail-list {
+            width: 300px;
+            border-right: 1px solid #eee;
+            overflow-y: auto;
+        }
+        
+        .mail-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        
+        .mail-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .mail-item.unread {
+            background-color: #f2f6fd;
+        }
+        
+        .mail-item.selected {
+            background-color: #e8f0fe;
+        }
+        
+        .mail-item .sender {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .mail-item .subject {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 5px;
+        }
+        
+        .mail-item .preview {
+            font-size: 13px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .mail-item .time {
+            font-size: 12px;
+            color: #888;
+            text-align: right;
+            margin-top: 5px;
+        }
+        
+        .mail-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .mail-header {
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 15px;
+        }
+        
+        .mail-subject {
+            font-size: 20px;
+            margin: 0 0 10px 0;
+        }
+        
+        .mail-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .mail-sender, .mail-date {
+            color: #555;
+        }
+        
+        .mail-body {
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        
+        /* Compose form */
+        .compose-form {
+            padding: 20px;
+            display: none;
+        }
+        
+        .compose-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+        
+        .send-btn {
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .send-btn:hover {
+            background-color: #357ae8;
+        }
+        
+        .mail-placeholder {
+            padding: 40px;
+            text-align: center;
+            color: #888;
+            font-style: italic;
+        }
+        
+        .cancel-btn {
+            background-color: #f5f5f5;
+            color: #333;
+            border: 1px solid #ddd;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-brand">PennCloud</div>
+        <div class="navbar-user">
+            <div class="user-info">Welcome, $username</div>
+            <form action="/logout" method="post">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/drive">Drive</a></li>
+                <li><a href="/mail" class="active">Mail</a></li>
+                <li><a href="/settings">Settings</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="content-header">
+                <h1>Mail</h1>
+                <button class="compose-btn" id="compose-button">Compose</button>
+            </div>
+            
+            <div class="mail-container" id="mail-view">
+                <div class="mail-folders">
+                    <ul class="folder-list">
+                        <li><a href="#" data-folder="inbox" class="active">Inbox</a></li>
+                        <li><a href="#" data-folder="sent">Sent</a></li>
+                        <li><a href="#" data-folder="trash">Trash</a></li>
+                    </ul>
+                </div>
+                
+                <div class="mail-list" id="mail-list">
+                    <!-- Mail list items will be dynamically inserted here -->
+                </div>
+                
+                <div class="mail-content" id="mail-content">
+                    <!-- Mail content will be dynamically inserted here -->
+                    <div class="mail-placeholder">Select an email to view its content</div>
+                </div>
+            </div>
+            
+            <div class="compose-form" id="compose-form">
+                <form id="compose-email-form">
+                    <div class="form-group">
+                        <label for="recipient">To:</label>
+                        <input type="text" id="recipient" name="recipient" placeholder="bob, carol@example.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject">Subject:</label>
+                        <input type="text" id="subject" name="subject" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Message:</label>
+                        <textarea id="message" name="message" required></textarea>
+                    </div>
+                    
+                    <div>
+                        <button type="submit" class="send-btn">Send</button>
+                        <button type="button" class="cancel-btn" id="cancel-compose">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Mail data store
+        /* const emailData = {
+            inbox: [
+                {
+                    id: "inbox1",
+                    sender: "John Smith",
+                    subject: "Project Update",
+                    preview: "Hi, I wanted to share the latest updates on our project...",
+                    time: "10:30 AM",
+                    unread: true,
+                    content: `
+                        <p>Hi $username,</p>
+                        
+                        <p>I wanted to share the latest updates on our project. We've made significant progress on the frontend components, and I believe we're on track to meet our deadline.</p>
+                        
+                        <p>Here's a summary of what we've accomplished so far:</p>
+                        
+                        <ul>
+                            <li>Completed the login and sign-up pages</li>
+                            <li>Implemented the dashboard with storage metrics</li>
+                            <li>Created the file upload functionality for Drive</li>
+                            <li>Developed a basic email interface</li>
+                        </ul>
+                        
+                        <p>Let me know if you have any questions or suggestions for improvements.</p>
+                        
+                        <p>Best regards,<br>John</p>
+                    `
+                },
+                {
+                    id: "inbox2",
+                    sender: "Alice Johnson",
+                    subject: "Meeting Tomorrow",
+                    preview: "Just a reminder about our meeting scheduled for tomorrow at 2 PM...",
+                    time: "Yesterday",
+                    unread: true,
+                    content: `
+                        <p>Hi $username,</p>
+                        
+                        <p>Just a reminder about our meeting scheduled for tomorrow at 2 PM in Conference Room B. We'll be discussing the project timeline and next steps.</p>
+                        
+                        <p>Please come prepared with any questions or concerns you might have. I've attached the agenda for your reference.</p>
+                        
+                        <p>Looking forward to seeing you there!</p>
+                        
+                        <p>Best,<br>Alice</p>
+                    `
+                },
+                {
+                    id: "inbox3",
+                    sender: "Bob Williams",
+                    subject: "Question about assignment",
+                    preview: "I had a question about the recent assignment. Could you clarify...",
+                    time: "Yesterday",
+                    unread: true,
+                    content: `
+                        <p>Hello $username,</p>
+                        
+                        <p>I had a question about the recent assignment. Could you clarify the requirements for the third section? The instructions seem a bit ambiguous.</p>
+                        
+                        <p>Also, I was wondering if we could extend the deadline by a day or two? I'm having some technical issues with my development environment.</p>
+                        
+                        <p>Thanks for your help!</p>
+                        
+                        <p>Regards,<br>Bob</p>
+                    `
+                },
+                {
+                    id: "inbox4",
+                    sender: "Sarah Davis",
+                    subject: "Happy Birthday!",
+                    preview: "Happy Birthday! Wishing you all the best on your special day...",
+                    time: "Apr 24",
+                    unread: false,
+                    content: `
+                        <p>Dear $username,</p>
+                        
+                        <p>Happy Birthday! Wishing you all the best on your special day. May the coming year bring you joy, success, and plenty of exciting opportunities.</p>
+                        
+                        <p>We're planning a small celebration in the break room at 3 PM today. There will be cake! 🎂</p>
+                        
+                        <p>Hope to see you there!</p>
+                        
+                        <p>Best wishes,<br>Sarah</p>
+                    `
+                }
+            ],
+            sent: [
+                {
+                    id: "sent1",
+                    sender: "Me (to: Alex Johnson)",
+                    subject: "Weekly Report",
+                    preview: "Here's the weekly report as requested. Please let me know if...",
+                    time: "Apr 26",
+                    content: `
+                        <p>Hello Alex,</p>
+                        
+                        <p>Here's the weekly report as requested. Please let me know if you need any clarification or have questions about the data.</p>
+                        
+                        <p>Highlights:</p>
+                        <ul>
+                            <li>User engagement increased by 15%</li>
+                            <li>New feature rollout completed ahead of schedule</li>
+                            <li>Server performance improved after optimization</li>
+                        </ul>
+                        
+                        <p>I'll be happy to discuss these in more detail during our next meeting.</p>
+                        
+                        <p>Best regards,<br>$username</p>
+                    `
+                },
+                {
+                    id: "sent2",
+                    sender: "Me (to: Project Team)",
+                    subject: "Project Timeline Update",
+                    preview: "I've updated our project timeline based on the feedback...",
+                    time: "Apr 24",
+                    content: `
+                        <p>Team,</p>
+                        
+                        <p>I've updated our project timeline based on the feedback from yesterday's meeting. You can find the latest version in our shared folder.</p>
+                        
+                        <p>Key changes:</p>
+                        <ul>
+                            <li>Extended testing phase by one week</li>
+                            <li>Moved up the design review to next Monday</li>
+                            <li>Added buffer time before final delivery</li>
+                        </ul>
+                        
+                        <p>Please review and let me know if you have any concerns.</p>
+                        
+                        <p>Thanks,<br>$username</p>
+                    `
+                }
+            ],
+            drafts: [
+                {
+                    id: "draft1",
+                    sender: "(No recipient)",
+                    subject: "Meeting Notes - Draft",
+                    preview: "Here are the notes from our meeting yesterday...",
+                    time: "Apr 25",
+                    content: `
+                        <p>[Draft]</p>
+                        
+                        <p>Here are the notes from our meeting yesterday. Key points discussed:</p>
+                        
+                        <ul>
+                            <li>Project status review</li>
+                            <li>Upcoming milestones</li>
+                            <li>Resource allocation</li>
+                        </ul>
+                        
+                        <p>Action items:</p>
+                        <ol>
+                            <li>John - Update documentation</li>
+                            <li>Sarah - Schedule client demo</li>
+                            <li>Me - Prepare progress report</li>
+                        </ol>
+                        
+                        <p>[This is a draft email that hasn't been sent yet]</p>
+                    `
+                }
+            ],
+            trash: [
+                {
+                    id: "trash1",
+                    sender: "Marketing Team",
+                    subject: "Newsletter Subscription",
+                    preview: "Thank you for subscribing to our newsletter. You will now...",
+                    time: "Apr 20",
+                    content: `
+                        <p>Hello $username,</p>
+                        
+                        <p>Thank you for subscribing to our newsletter. You will now receive regular updates about our products, services, and industry news.</p>
+                        
+                        <p>You can manage your subscription preferences at any time through your account settings.</p>
+                        
+                        <p>Best regards,<br>Marketing Team</p>
+                        
+                        <p>[This email is in trash and will be permanently deleted after 30 days]</p>
+                    `
+                },
+                {
+                    id: "trash2",
+                    sender: "System Notification",
+                    subject: "Password Reset",
+                    preview: "You recently requested to reset your password. Click here...",
+                    time: "Apr 18",
+                    content: `
+                        <p>Hello $username,</p>
+                        
+                        <p>You recently requested to reset your password. Click the link below to create a new password:</p>
+                        
+                        <p><a href="#">Reset Password</a></p>
+                        
+                        <p>If you did not request a password reset, please ignore this email or contact support if you have concerns.</p>
+                        
+                        <p>This link will expire in 24 hours.</p>
+                        
+                        <p>Regards,<br>System Administrator</p>
+                        
+                        <p>[This email is in trash and will be permanently deleted after 30 days]</p>
+                    `
+                }
+            ]
+        }; */
+        
+        // DOM elements
+        const composeButton = document.getElementById('compose-button');
+        const cancelComposeButton = document.getElementById('cancel-compose');
+        const composeForm = document.getElementById('compose-form');
+        const mailView = document.getElementById('mail-view');
+        const mailList = document.getElementById('mail-list');
+        const mailContent = document.getElementById('mail-content');
+        const folderLinks = document.querySelectorAll('.folder-list a');
+        const composeEmailForm = document.getElementById('compose-email-form');
+
+
+        // Current state
+        let currentFolder = 'inbox';
+        let currentEmailId = null;
+        //let emailData = { inbox: [] }; // Loaded from backend
+        let emailData = {
+            inbox: [],
+            sent: [],
+            trash: []
+        };
+        
+
+        // Mail fields come from other users and the outside world: always
+        // escape them before putting them into HTML.
+        function esc(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // Initialize the mail interface
+        document.addEventListener('DOMContentLoaded', function () {
+            loadFolder('inbox');
+            setupEventListeners();
+        });
+
+        // Setup all event listeners
+        function setupEventListeners() {
+            composeButton.addEventListener('click', showComposeForm);
+            cancelComposeButton.addEventListener('click', hideComposeForm);
+
+            document.querySelector('.folder-list').addEventListener('click', function (e) {
+                const link = e.target.closest('a');
+                if (!link) return;
+
+                e.preventDefault();
+                folderLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+
+                const folder = link.getAttribute('data-folder');
+                loadFolder(folder);
+            });
+
+            mailList.addEventListener('click', function (e) {
+                const mailItem = e.target.closest('.mail-item');
+                if (!mailItem) return;
+
+                const allItems = this.querySelectorAll('.mail-item');
+                allItems.forEach(item => item.classList.remove('selected'));
+                mailItem.classList.add('selected');
+
+                if (mailItem.classList.contains('unread')) {
+                    mailItem.classList.remove('unread');
+                    updateUnreadCount();
+                }
+
+                const emailId = mailItem.getAttribute('data-id');
+                displayEmail(emailId);
+            });
+
+            composeEmailForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+        
+                const recipient = document.getElementById('recipient').value;
+                const subject = document.getElementById('subject').value;
+                const message = document.getElementById('message').value;
+        
+                fetch('/api/sendemail', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ to: recipient, subject, message })
+                })
+                .then(res => res.json().catch(() => ({})).then(data => {
+                    if (!res.ok) throw new Error(data.error || ("HTTP error " + res.status));
+                    return data;
+                }))
+                .then(() => {
+                    alert('Email sent successfully!');
+                    composeEmailForm.reset();
+                    hideComposeForm();
+                    selectFolder('sent');
+                })
+                .catch(err => {
+                    console.error('Error sending email:', err);
+                    alert('Failed to send email: ' + err.message);
+                });
+            });           
+        }
+
+        function selectFolder(folder) {
+            folderLinks.forEach(l => l.classList.toggle('active', l.getAttribute('data-folder') === folder));
+            loadFolder(folder);
+        }
+
+        // Load emails for a folder
+        function loadFolder(folder) {
+            currentFolder = folder;
+        
+            mailList.innerHTML = '<div class="mail-placeholder">Loading...</div>';
+            mailContent.innerHTML = '<div class="mail-placeholder">Select an email to view its content</div>';
+            // /api/inbox、/api/sent 
+            fetch(`/api/${folder}`)
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                })
+                .then(emails => {
+                    emails.reverse();
+                    emailData[folder] = emails;
+        
+                    if (emails.length === 0) {
+                        mailList.innerHTML = '<div class="mail-placeholder">No emails in this folder</div>';
+                        return;
+                    }
+        
+                    let html = '';
+                    emails.forEach(email => {
+                        const who = folder === 'sent' ? 'To: ' + email.recipient : email.sender;
+                        html += `
+                            <div class="mail-item ${email.unread ? 'unread' : ''}" data-id="${esc(email.id)}">
+                                <div class="sender">${esc(who)}</div>
+                                <div class="subject">${esc(email.subject || '(no subject)')}</div>
+                                <div class="preview">${esc((email.preview || '').replace(/\s+/g, ' '))}</div>
+                                <div class="time">${esc(email.time)}</div>
+                            </div>
+                        `;
+                    });
+        
+                    mailList.innerHTML = html;
+        
+                    const firstEmail = mailList.querySelector('.mail-item');
+                    if (firstEmail) firstEmail.click();
+        
+                    updateUnreadCount();
+                })
+                .catch(err => {
+                    console.error(`Failed to load ${folder}:`, err);
+                    mailList.innerHTML = `<div class="mail-placeholder">Failed to load ${folder}</div>`;
+                });
+        }
+
+        function displayEmail(emailId) {
+            const email = emailData[currentFolder].find(e => e.id === emailId);
+            if (!email) {
+                mailContent.innerHTML = '<div class="mail-placeholder">Email not found</div>';
+                return;
+            }
+        
+            //console.log("Raw content:", email.content);
+
+            const bodyElement = document.createElement('div');
+            bodyElement.className = 'mail-body';
+            bodyElement.textContent = email.content;
+        
+            const meta = `
+            <div class="mail-header">
+                <h2 class="mail-subject">${esc(email.subject || '(no subject)')}</h2>
+                <div class="mail-meta">
+                    <div class="mail-sender">From: ${esc(email.sender)}</div>
+                    <div class="mail-sender">To: ${esc(email.recipient)}</div>
+                    <div class="mail-date">${esc(email.time)}</div>
+                </div>
+            </div>`;
+
+            const headerHTML = meta + `
+            <div style="margin-top: 20px">
+                <button class="send-btn" id="forward-btn">Forward</button>
+                <button class="send-btn" id="reply-btn">Reply</button>
+                <button class="cancel-btn" id="delete-btn">Delete</button>
+            </div>
+            `;
+
+            const trashHeaderHTML = meta + `
+            <div style="margin-top: 20px">
+                <button class="send-btn" id="restore-btn">Restore</button>
+                <button class="cancel-btn" id="deleteperm-btn">Delete Permanently</button>
+            </div>
+            `;
+
+            const sentHeaderHTML = meta + `
+            <div style="margin-top: 20px">
+                <button class="send-btn" id="forward-btn">Forward</button>
+                <button class="cancel-btn" id="delete-btn">Delete</button>
+            </div>
+            `;
+        
+            // Set header and append content
+            if (currentFolder == 'inbox') {
+                mailContent.innerHTML = headerHTML;
+                mailContent.appendChild(bodyElement);
+                mailContent.scrollTop = 0;
+
+                // Set up Forward button listener with closure
+                document.getElementById('forward-btn').addEventListener('click', () => {
+                    forwardEmail(email);
+                });
+
+                document.getElementById('reply-btn').addEventListener('click', () => {
+                    replyEmail(email);
+                });
+
+                document.getElementById('delete-btn').addEventListener('click', () => {
+                    deleteEmail(email.id, 'inbox');
+                });
+            } else if (currentFolder == 'trash') {
+                mailContent.innerHTML = trashHeaderHTML;
+                mailContent.appendChild(bodyElement);
+                mailContent.scrollTop = 0;
+
+                // Set up Forward button listener with closure
+                document.getElementById('restore-btn').addEventListener('click', () => {
+                    restoreEmail(email.id);
+                });
+
+                document.getElementById('deleteperm-btn').addEventListener('click', () => {
+                    deleteEmailPermanently(email.id);
+                });
+            } else if (currentFolder == 'sent') {
+                mailContent.innerHTML = sentHeaderHTML;
+                mailContent.appendChild(bodyElement);
+                mailContent.scrollTop = 0;
+
+                document.getElementById('forward-btn').addEventListener('click', () => {
+                    forwardEmail(email);
+                });
+
+                document.getElementById('delete-btn').addEventListener('click', () => {
+                    deleteEmail(email.id, 'sent');
+                });
+            }
+        }
+
+        // Forward email handler
+        function forwardEmail(originalEmail) {
+            showComposeForm();
+        
+            const toInput = document.getElementById("recipient");
+            const subjectInput = document.getElementById("subject");
+            const messageInput = document.getElementById("message");
+        
+            // Pre-fill subject and body
+            subjectInput.value = "Fwd: " + originalEmail.subject;
+            messageInput.value = `\n\n---------- Forwarded message ----------\nFrom: ${originalEmail.sender}\nDate: ${originalEmail.time}\nSubject: ${originalEmail.subject}\n\n${originalEmail.content.replace(/<[^>]*>?/gm, '')}`;
+        
+            // Optionally set focus
+            toInput.focus();
+        }
+
+        function replyEmail(originalEmail) {
+            showComposeForm();
+        
+            const toInput = document.getElementById("recipient");
+            const subjectInput = document.getElementById("subject");
+            const messageInput = document.getElementById("message");
+        
+            // Pre-fill subject and body
+            toInput.value = originalEmail.sender;
+            subjectInput.value = "Re: " + originalEmail.subject;
+            messageInput.value = `\n\n---------- Replied message ----------\nFrom: ${originalEmail.sender}\nDate: ${originalEmail.time}\nSubject: ${originalEmail.subject}\n\n${originalEmail.content.replace(/<[^>]*>/g, '')}`;
+            
+            toInput.focus();
+        }
+
+        function deleteEmail(emailId, folder) {
+            fetch('/api/delete-email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: emailId, folder: folder })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Delete failed');
+                return res.text();
+            })
+            .then(() => {
+                loadFolder(currentFolder);
+            })
+            .catch(err => {
+                console.error("Failed to delete email:", err);
+            });
+        }
+
+        function restoreEmail(emailId) {
+            fetch('/api/restore-email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: emailId })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Restore failed');
+                return res.text();
+            })
+            .then(() => {
+                loadFolder('trash'); // Refresh trash
+            })
+            .catch(err => {
+                console.error('Failed to restore email:', err);
+            });
+        }
+
+        function deleteEmailPermanently(emailId) {
+            fetch('/api/delete-permanently', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: emailId })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Delete failed');
+                return res.text();
+            })
+            .then(() => {
+                loadFolder('trash'); // Refresh trash
+            })
+            .catch(err => {
+                console.error('Failed to delete email permanently:', err);
+            });
+        }
+        
+        // Display an email's content
+        /* function displayEmail(emailId) {
+            const email = emailData.inbox.find(e => e.id === emailId);
+            if (!email) {
+                mailContent.innerHTML = '<div class="mail-placeholder">Email not found</div>';
+                return;
+            }
+
+            const html = `
+                <div class="mail-header">
+                    <h2 class="mail-subject">${email.subject}</h2>
+                    <div class="mail-meta">
+                        <div class="mail-sender">From: ${email.sender}</div>
+                        <div class="mail-date">${email.time}</div>
+                    </div>
+                </div>
+                <div class="mail-body">
+                    ${email.content}
+                </div>
+                <div style="margin-top: 20px">
+                <button class="send-btn" onclick="forwardEmail(${JSON.stringify(email).replace(/"/g, '&quot;')})">Forward</button>
+                </div>
+            `;
+            mailContent.innerHTML = html;
+            mailContent.scrollTop = 0;
+        } {*/
+        
+        // Update unread count badge
+        function updateUnreadCount() {
+            const unreadEmails = emailData.inbox.filter(email => email.unread);
+            const unreadCountBadge = document.querySelector('.unread-count');
+
+            if (unreadCountBadge) {
+                unreadCountBadge.textContent = unreadEmails.length;
+                unreadCountBadge.style.display = unreadEmails.length === 0 ? 'none' : 'inline-block';
+            }
+        }
+
+        // Compose form controls
+        function showComposeForm() {
+            composeForm.classList.add('active');
+            mailView.style.display = 'none';
+        }
+
+        function hideComposeForm() {
+            composeForm.classList.remove('active');
+            mailView.style.display = 'flex';
+        }
+
+    </script>
+</body>
+</html> 
