@@ -8,24 +8,63 @@ on top of it a web drive and webmail behind a load balancer.
   <img alt="Architecture: the load balancer redirects browsers to a frontend; frontends ask the coordinator for a row's replicas and send reads and writes to its primary, which copies each write to two backups" src="docs/architecture.svg">
 </picture>
 
-## Highlights
+## Architecture
 
-- **Sharded, replicated storage.** Rows are spread over a consistent hash ring
-  with 3 replicas each. The row's primary orders its writes, logs them, and
-  copies them to the backups before it acknowledges. A write needs a majority
-  of the live replicas. Conditional puts (CPUT) give the frontend atomic updates.
-- **Coordinator.** Workers send heartbeats every 2 s. A worker that stays silent
-  for 6 s is dropped from the ring, a backup of each of its rows becomes the
-  primary, and the new ring is streamed to every worker. Clients ask the
-  coordinator for a row's replicas and cache the answer.
-- **Crash recovery.** Each worker keeps a write-ahead log and periodic
-  checkpoints. A restarted worker reloads them, then streams snapshots from its
-  peers to catch up on the writes it missed. Writes that arrive during the
-  catch-up are kept and applied on top of each snapshot.
-- **Web tier on raw sockets.** A multithreaded HTTP/1.1 server with sessions
-  and PBKDF2 password hashing, a load balancer that health-checks the frontends,
-  a drive (upload, download, folders, rename and move), webmail, and an SMTP
-  server that receives and relays outside mail.
+| Component | Port | Role |
+|---|---|---|
+| Load balancer | 9000 (gRPC 9100) | Sends each new browser to a live frontend with a 302 redirect, round robin. Frontends report to it every 5 s. |
+| Frontend servers | 9001, 9002 | Serve the web app: accounts, a drive with folders, and webmail. Sessions live in the store, so any frontend can serve any user. |
+| SMTP server | 2500 | Takes mail from the frontends and from outside, writes it to inboxes in the store, and relays the rest to outside mail servers. |
+| Coordinator | 8000 (gRPC 8100) | Tracks workers by heartbeat, owns the hash ring, tells clients which workers hold a row, and serves the admin console. |
+| Workers | 8001–8003 (gRPC 8101–8103) | Hold the data in memory, with a write-ahead log and checkpoints on disk. Each row lives on 3 workers, one of which is its primary. |
+
+### How a request flows
+
+1. A browser's first visit goes to the load balancer, which redirects it to a
+   live frontend. Later requests go to that frontend directly.
+2. The frontend asks the coordinator which workers hold the row it needs, and
+   caches the answer.
+3. A write goes to the row's primary. The primary appends it to its log, copies
+   it to both backups, and replies once a majority of the live replicas has it.
+   A read goes to the primary, or to a backup if the primary is down.
+4. When a worker misses heartbeats for 6 s, the coordinator drops it from the
+   ring and sends the new ring to every worker. A backup of each of its rows
+   becomes the primary, and clients whose requests failed ask the coordinator
+   again.
+5. When the worker restarts, it reloads its checkpoint and log, registers
+   again, and catches up on the writes it missed from its peers.
+
+### Data model
+
+The store holds rows of columns, as in Bigtable, and supports `put`, `get`,
+`cput` (put only if the current value matches) and `delete`. The app maps onto
+it like this:
+
+| Data | Rows |
+|---|---|
+| Accounts, sessions | `users:<name>`, `sessions:<id>` |
+| Drive | one row per folder listing its children, one per file with its metadata, file contents in 1 MB chunk rows |
+| Mail | one row per mailbox with a column per message, and an index row with the inbox, sent and trash lists |
+
+Shared lists (folder contents, mail indexes, storage usage) are updated with
+`cput` in a retry loop, so two frontends never overwrite each other's changes.
+
+## Design notes
+
+- **One order per row.** The primary handles the writes to each row one at a
+  time, so the backups apply them in the same order it did.
+- **Majority of the live replicas.** Because the majority is counted over the
+  replicas the coordinator sees alive, writes keep working with one replica
+  left. The cost is that a network partition could leave two primaries for a
+  row, since there is no fencing.
+- **Recovery without stale reads.** Each worker writes a checkpoint every 5 s
+  and logs every write in between. A restarted worker streams snapshots from
+  its peers; writes that arrive meanwhile are recorded and applied to each
+  snapshot before it is installed, so a read never sees a value move backwards.
+- **Web tier on raw sockets.** The HTTP/1.1 server runs a thread per
+  connection, hashes passwords with PBKDF2, and puts only the session id in a
+  cookie. The load balancer probes each frontend besides reading its
+  heartbeats.
 
 ## Failover under load
 
@@ -64,15 +103,9 @@ To build natively, install `pkg-config protobuf grpc boost openssl curl`
 libprotobuf-dev libgrpc++-dev libboost-filesystem-dev libssl-dev
 libcurl4-openssl-dev` (apt), then run `make`.
 
-`start_all.sh` starts:
-
-| Process | Port |
-|---|---|
-| Coordinator | 8000 (gRPC 8100) |
-| 3 workers | 8001–8003 (gRPC 8101–8103) |
-| Load balancer | 9000 |
-| 2 frontends | 9001–9002 |
-| SMTP server | 2500 |
+`start_all.sh` starts every process in the architecture table: the
+coordinator, three workers, the load balancer, two frontends and the SMTP
+server.
 
 ## Tests
 
